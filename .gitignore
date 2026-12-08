@@ -1,0 +1,6 @@
+# arquivos originais recebidos pelo WhatsApp (o nome contém telefone); cópias limpas ficam em assets/
+*_whatsapp_net-*.jpg
+.claude/
+.vercel/
+Thumbs.db
+.DS_Store
