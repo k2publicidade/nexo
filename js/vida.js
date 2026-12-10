@@ -209,10 +209,11 @@ const shaftMaterial = ({ apex, dir, tan, len, floor = -10, color = 0xffe6cc }) =
   uniforms: {
     uApex: { value: V(...apex) }, uDir: { value: V(...dir).normalize() }, uTan: { value: tan }, uLen: { value: len },
     uFloor: { value: floor }, uColor: { value: new THREE.Color(color) }, uIntensity: { value: 0 }, uTime: { value: 0 },
+    uSteps: { value: 28 }, uDetail: { value: 1 },
   },
   vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
   fragmentShader: `
-    uniform vec3 uApex, uDir, uColor; uniform float uTan, uLen, uFloor, uIntensity, uTime; varying vec3 vW;
+    uniform vec3 uApex, uDir, uColor; uniform float uTan, uLen, uFloor, uIntensity, uTime, uDetail; uniform int uSteps; varying vec3 vW;
     float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
     float vnoise(vec3 x){
       vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
@@ -228,17 +229,19 @@ const shaftMaterial = ({ apex, dir, tan, len, floor = -10, color = 0xffe6cc }) =
       if (A > 1e-6) { float h = B * B - A * C; if (h < 0.0) discard; h = sqrt(h); t0 = max(0.0, (-B - h) / A); t1 = min(tEnd, (-B + h) / A); }
       else if (C > 0.0) discard;
       if (t1 <= t0) discard;
-      const int N = 28; float dt = (t1 - t0) / float(N);
+      float dt = (t1 - t0) / float(uSteps); // fewer steps on weaker GPUs; the jitter hides the coarser sampling
       float j = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); // per-pixel jitter hides banding
       float acc = 0.0;
-      for (int i = 0; i < N; i++) {
+      for (int i = 0; i < 28; i++) {
+        if (i >= uSteps) break;
         vec3 p = ro + rd * (t0 + (float(i) + j) * dt);
         vec3 ap = p - uApex; float ax = dot(ap, uDir);
         if (ax <= 0.0 || ax >= uLen || p.y < uFloor) continue;
         float r = length(ap - uDir * ax), rad = ax * uTan;
         float edge = 1.0 - smoothstep(rad * 0.35, rad, r);
         float fall = 1.0 / (1.0 + ax * ax * 1.6);
-        float haze = 0.45 + 1.1 * vnoise(p * 3.1 + vec3(0.0, -uTime * 0.11, uTime * 0.04)) * vnoise(p * 7.3 - vec3(uTime * 0.06, 0.0, 0.0));
+        float fine = uDetail > 0.5 ? vnoise(p * 7.3 - vec3(uTime * 0.06, 0.0, 0.0)) : 0.55;
+        float haze = 0.45 + 1.1 * vnoise(p * 3.1 + vec3(0.0, -uTime * 0.11, uTime * 0.04)) * fine;
         acc += edge * fall * haze;
       }
       float a = acc * dt * uIntensity;
@@ -288,6 +291,27 @@ const GradeShader = {
       col += (h(gl_FragCoord.xy + fract(uTime * 7.31) * 517.0) - 0.5) * 0.03;
       gl_FragColor = vec4(col, 1.0);
     }`,
+};
+
+/* Quality tiers. The start tier comes from the device; frames that run long lower it at runtime (never raised, so it cannot oscillate).
+   The last tier stops the idle animation and renders only while the page scrolls. */
+const TIERS = [
+  { dpr: 1.75, msaa: 4, bokeh: true, shadow: 2048, steps: 28, detail: 1, fps: 60 },
+  { dpr: 1.25, msaa: 0, bokeh: false, shadow: 1024, steps: 16, detail: 1, fps: 60 },
+  { dpr: 1, msaa: 0, bokeh: false, shadow: 512, steps: 10, detail: 0, fps: 30 },
+  { dpr: .75, msaa: 0, bokeh: false, shadow: 512, steps: 8, detail: 0, fps: 30, still: true },
+];
+const startTier = (gl, small) => {
+  const forced = new URLSearchParams(location.search).get('vq'); // QA: ?vq=0..3 pins a tier
+  if (forced !== null) return { tier: clamp(Math.round(+forced) || 0, 0, TIERS.length - 1), locked: true };
+  const ext = gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+  const weakGpu = /mali-[t4]|mali-g[57]\d\b|adreno[^\d]*[2-5]\d\d|powervr|swiftshader|llvmpipe|software|intel.*hd graphics\s*\d{3,4}\b/i.test(gpu);
+  const weakCpu = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
+  let tier = small ? 1 : 0;
+  if (weakCpu) tier++;
+  if (weakGpu) tier = Math.max(tier, 2);
+  return { tier: Math.min(tier, 2), locked: false };
 };
 
 /* ---------- Main ---------- */
@@ -475,6 +499,7 @@ export function start({ lenis } = {}) {
   composer.addPass(new OutputPass());
   const grade = new ShaderPass(GradeShader);
   composer.addPass(grade);
+  let { tier, locked } = startTier(renderer.getContext(), small), bokehFade = 0;
 
   /* HTML overlays: AR tags, captions, steps */
   TAGS[3].at = stageGrille.toArray();
@@ -507,8 +532,21 @@ export function start({ lenis } = {}) {
     const scale = H * renderer.getPixelRatio() / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
     [crowd, deskDust, beamDust].forEach(o => (o.material.uniforms.uScale.value = scale));
   };
-  new ResizeObserver(resize).observe(stage);
-  resize();
+  new ResizeObserver(() => { resize(); lastP = -1; }).observe(stage); // resizing clears the canvas: the still tier must redraw
+  const applyTier = () => {
+    const T = TIERS[tier];
+    renderer.setPixelRatio(Math.min(devicePixelRatio, T.dpr)); composer.setPixelRatio(renderer.getPixelRatio());
+    [composer.renderTarget1, composer.renderTarget2].forEach(r => { if (r.samples !== T.msaa) { r.samples = T.msaa; r.dispose(); } });
+    if (bokeh && T.bokeh) bokeh.enabled = true;
+    if (bokeh && !T.bokeh && bokeh.enabled) bokehFade = 1; // eased out in frame(), no visible pop
+    [deskLight, micLight, stageLight].forEach(l => {
+      if (l.shadow.mapSize.x === T.shadow) return;
+      l.shadow.mapSize.set(T.shadow, T.shadow); l.shadow.map?.dispose(); l.shadow.map = null;
+    });
+    [deskShaft, micShaft, beam].forEach(m => { m.material.uniforms.uSteps.value = T.steps; m.material.uniforms.uDetail.value = T.detail; });
+    resize();
+  };
+  applyTier();
 
   /* One frame of the film, evaluated from scroll progress alone (seek-safe) */
   const tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3(), camRight = new THREE.Vector3(), eye = new THREE.Vector3(), look = new THREE.Vector3();
@@ -545,6 +583,8 @@ export function start({ lenis } = {}) {
     stageLight.angle = Math.atan(Math.tan(.3) * s);
     stageLight.color.setRGB(1, .9, .8).lerp(STAGE_RED, narrow);
     stageBounce.intensity = .9 * win(p, LIGHT.stage) * (1 - .6 * narrow);
+    [deskLight, micLight, stageLight].forEach(l => (l.shadow.autoUpdate = l.intensity > 0)); // a dark light needs no shadow pass
+    floor.material.envMapIntensity = .12 * smooth(.66, .76, p); // the stage only shows once its light comes up: no stray floor edge behind the phone
     deskDust.material.uniforms.uIntensity.value = .5 * win(p, LIGHT.desk);
 
     // dot grid spreads out from the microphone
@@ -577,7 +617,7 @@ export function start({ lenis } = {}) {
     if (bokeh) {
       const focus = eye.distanceTo(look);
       bokeh.uniforms.focus.value = focus;
-      bokeh.uniforms.aperture.value = .009 / Math.max(focus, .3);
+      bokeh.uniforms.aperture.value = .009 / Math.max(focus, .3) * (bokehFade > 0 ? bokehFade : 1); // eases to 0 when a tier drop turns bokeh off
     }
 
     // AR tags
@@ -636,13 +676,29 @@ export function start({ lenis } = {}) {
   });
 
   /* Loop: runs only while the section is on screen */
-  let raf = 0, visible = false, forced = null;
+  let raf = 0, visible = false, forced = null, last = 0, lastP = -1, settle = 0, vsync = Infinity;
+  const gaps = [];
   const frame = now => {
-    raf = 0;
-    if (!visible || lost) return;
-    update(forced ?? progress(), now / 1000);
-    composer.render();
     raf = requestAnimationFrame(frame);
+    if (!visible || lost) { cancelAnimationFrame(raf); raf = 0; return; }
+    const T = TIERS[tier], p = forced ?? progress();
+    if (T.fps < 60 && now - last < 1000 / T.fps - 4) return; // 30 fps cap on the lower tiers only (60+ Hz screens keep every frame)
+    if (T.still && Math.abs(p - lastP) < 1e-5) return; // last tier: draw only while scrolling
+    const gap = now - last; last = now; lastP = p;
+    if (gap > 5) vsync = Math.min(vsync, gap); // fastest frame seen: a browser cap (iOS Low Power, 30 Hz) is not a slow GPU
+    if (bokehFade > 0) {
+      bokehFade = Math.max(0, bokehFade - .04);
+      if (!bokehFade) bokeh.enabled = false;
+    }
+    update(p, now / 1000);
+    composer.render();
+    // governor: a median frame much slower than the tier's target drops one tier
+    if (locked || T.still || ++settle < 20) return;
+    gaps.push(Math.min(gap, 250)); // one long hitch cannot move the median; a device that is always this slow still drops
+    if (gaps.length < 40) return;
+    const median = gaps.sort((a, b) => a - b)[20];
+    gaps.length = 0;
+    if (median > Math.max(1000 / T.fps, vsync) * 1.4 && tier < TIERS.length - 1) { tier++; settle = 0; applyTier(); lastP = -1; }
   };
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
@@ -654,13 +710,14 @@ export function start({ lenis } = {}) {
   // A lost context (GPU reset, background tab) is restored by three.js; pause instead of tearing the section down mid-scroll.
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; console.warn('vida: WebGL context lost'); });
-  canvas.addEventListener('webglcontextrestored', () => { lost = false; if (visible && !raf) raf = requestAnimationFrame(frame); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; lastP = -1; if (visible && !raf) raf = requestAnimationFrame(frame); });
 
   update(progress(), 0);
   composer.render();
   section.classList.add('is-ready');
 
   // QA hook: pin the film to one frame from the console (vidaAt(.5)); vidaAt(null) hands control back to the scroll.
-  window.vidaAt = p => { forced = p; };
+  window.vidaAt = p => { forced = p; lastP = -1; };
+  window.vidaAt.tier = () => tier;
   window.vidaAt.scene = scene;
 }

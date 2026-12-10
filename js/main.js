@@ -204,7 +204,17 @@
     if (!motion) vidaOff();
     else {
       vida.addEventListener('vida:fail', vidaOff);
-      import('./vida.js').then(m => m.start({ lenis })).catch(err => { console.warn('vida:', err); vidaOff(); });
+      // three.js (~700 KB) stays out of the first paint: it loads once the page is idle, or sooner if the reader heads for the film
+      let started = false;
+      const go = () => {
+        if (started) return;
+        started = true; near.disconnect();
+        import('./vida.js').then(m => m.start({ lenis })).catch(err => { console.warn('vida:', err); vidaOff(); });
+      };
+      const near = new IntersectionObserver(([e]) => e.isIntersecting && go(), { rootMargin: '150% 0px' });
+      near.observe(vida);
+      const idle = () => (window.requestIdleCallback || setTimeout)(go, { timeout: 2500 });
+      document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
     }
   }
 

@@ -20,7 +20,9 @@
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.add('motion');
       // The 3D film needs WebGL2; deciding here keeps the section's height stable from the first paint.
-      try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('vida-live'); } catch (_) {}
+      // Very low-memory phones and data-saver mode get the light version (a plain list) instead of the 3D film.
+      const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.connection && navigator.connection.saveData);
+      try { if (!lite && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('vida-live'); } catch (_) {}
     }
   </script>
   <script type="importmap">
