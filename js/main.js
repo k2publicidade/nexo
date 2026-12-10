@@ -62,6 +62,12 @@
     goTo(target);
   });
 
+  { // a link from another page can preselect the contact reason: /?perfil=Contratante%20de%20shows#contato
+    const preset = new URLSearchParams(location.search).get('perfil');
+    const r = preset && $$('input[name="perfil"]').find(i => i.value === preset);
+    if (r) r.checked = true;
+  }
+
   /* ---------- Accordion ---------- */
   const setItem = (li, open) => {
     const btn = $('button', li), body = $('.service__body', li);
@@ -134,10 +140,10 @@
   const links = $$('.nav__links a');
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (!en.isIntersecting) return;
-    const id = { artistas: 'carreiras', mentra: 'projetos' }[en.target.id] || en.target.id; // sub-sections light up their area
+    const id = { vida: 'carreiras', artistas: 'carreiras', mentra: 'projetos' }[en.target.id] || en.target.id; // sub-sections light up their area
     links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'nexo', 'frentes', 'negocios', 'carreiras', 'artistas', 'metodo', 'projetos', 'mentra', 'contato'].forEach(id => io.observe($('#' + id)));
+  ['top', 'nexo', 'frentes', 'negocios', 'carreiras', 'vida', 'artistas', 'metodo', 'projetos', 'mentra', 'contato'].forEach(id => io.observe($('#' + id)));
 
   /* ---------- Thread: the N's ribbon runs through the page ---------- */
   const flow = $('[data-flow]');
@@ -190,6 +196,17 @@
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(buildThread, 150); });
   if (document.fonts) document.fonts.ready.then(buildThread);
   buildThread();
+
+  /* ---------- A vida de uma música: 3D film, loaded on demand; falls back to a plain list ---------- */
+  const vida = $('[data-vida]');
+  const vidaOff = () => { root.classList.remove('vida-live'); motion ? ScrollTrigger.refresh() : buildThread(); };
+  if (vida && root.classList.contains('vida-live')) {
+    if (!motion) vidaOff();
+    else {
+      vida.addEventListener('vida:fail', vidaOff);
+      import('./vida.js').then(m => m.start({ lenis })).catch(err => { console.warn('vida:', err); vidaOff(); });
+    }
+  }
 
   if (!motion) return;
 

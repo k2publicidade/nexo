@@ -8,3 +8,6 @@ Thumbs.db
 .vercel
 .env*
 .omc/
+
+# evidência local de modelagem (referências, folhas de comparação)
+work/

@@ -17,7 +17,14 @@
   <link rel="stylesheet" href="css/style.css">
   <script>
     // Hide intro states only when motion will actually run; main.js removes the class if libraries fail.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('motion');
+      // The 3D film needs WebGL2; deciding here keeps the section's height stable from the first paint.
+      try { if (document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('vida-live'); } catch (_) {}
+    }
+  </script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Organization","name":"NEXO Gestão","alternateName":"NEXO Gestão de Negócios","sameAs":["https://www.instagram.com/nexogestaodenegocios/"],"brand":{"@type":"Brand","name":"Mentra Life","url":"https://mentralife.com.br"}}
@@ -239,6 +246,39 @@
         </aside>
       </section>
 
+      <!-- A VIDA DE UMA MÚSICA: curta 3D guiado pelo scroll (js/vida.js); sem WebGL ou com movimento reduzido, vira uma lista -->
+      <section class="vida" id="vida" data-vida data-thread-x=".5" data-thread-skip aria-labelledby="vida-title">
+        <div class="vida__stage" data-vida-stage>
+          <canvas class="vida__canvas" data-vida-canvas aria-hidden="true"></canvas>
+          <div class="vida__flash" data-vida-flash aria-hidden="true"></div>
+          <div class="vida__tags" data-vida-tags aria-hidden="true"></div>
+          <header class="vida__head wrap">
+            <p class="vida__kicker">Gestão Artística 360°</p>
+            <h2 class="vida__title" id="vida-title">A vida de uma música</h2>
+          </header>
+          <ol class="vida__rail" aria-hidden="true">
+            <li data-vida-step>Editora</li>
+            <li data-vida-step>Gravadora</li>
+            <li data-vida-step>Distribuição</li>
+            <li data-vida-step>Palco</li>
+          </ol>
+          <ol class="vida__beats wrap">
+            <li class="vida__beat" data-vida-beat><span class="vida__n">01</span><p>Toda música começa numa folha.</p></li>
+            <li class="vida__beat" data-vida-beat><span class="vida__n">02</span><p>A editora cuida da obra: letra e melodia.</p></li>
+            <li class="vida__beat" data-vida-beat><span class="vida__n">03</span><p>A gravadora dá voz à obra.</p></li>
+            <li class="vida__beat" data-vida-beat><span class="vida__n">04</span><p>A distribuidora leva às plataformas digitais.</p></li>
+            <li class="vida__beat" data-vida-beat><span class="vida__n">05</span><p>E a música sobe ao palco.</p></li>
+            <li class="vida__beat vida__beat--end" data-vida-beat>
+              <span class="vida__n">06</span><p>Uma operação. A carreira inteira.</p>
+              <div class="vida__cta">
+                <a class="btn btn--solid" href="#artistas">Ver artistas</a>
+                <a class="btn btn--ghost" href="#contato" data-preset="Artista">Falar sobre minha carreira</a>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <!-- NOSSOS ARTISTAS -->
       <section class="carreiras" id="artistas" data-thread-x=".44">
         <div class="wrap carreiras__grid">
@@ -251,8 +291,10 @@
               <h3><button type="button" aria-expanded="true">Jenario + Baddie<i aria-hidden="true"></i></button></h3>
               <div class="service__body">
                 <p>Jenario e Baddie unem rap, trap e rock. Nesta apresentação, o material de palco é a referência para conhecer a dupla antes de solicitar uma proposta.</p>
-                <!-- Banner com as fotos oficiais e vídeo de apresentação ao vivo ("Conheça o trabalho") entram aqui quando o material chegar. -->
-                <a class="btn btn--ghost" href="#contato" data-preset="Contratante de shows">Consultar contratação</a>
+                <div class="carreiras__actions">
+                  <a class="btn btn--solid" href="artistas/jenario-baddie/">Conhecer o trabalho</a>
+                  <a class="btn btn--ghost" href="#contato" data-preset="Contratante de shows">Consultar contratação</a>
+                </div>
               </div>
             </li>
           </ul>
