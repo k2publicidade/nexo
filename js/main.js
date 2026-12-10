@@ -63,7 +63,6 @@
   });
 
   /* ---------- Accordion ---------- */
-  const items = $$('[data-accordion] .service');
   const setItem = (li, open) => {
     const btn = $('button', li), body = $('.service__body', li);
     if ((btn.getAttribute('aria-expanded') === 'true') === open) return;
@@ -78,11 +77,14 @@
       gsap.to(body, { height: 0, duration: .55, ease: 'power3.inOut', onComplete: () => { body.hidden = true; body.style.height = ''; ScrollTrigger.refresh(); } });
     }
   };
-  items.forEach(li => $('button', li).addEventListener('click', () => {
-    const willOpen = $('button', li).getAttribute('aria-expanded') !== 'true';
-    items.forEach(o => o !== li && setItem(o, false));
-    setItem(li, willOpen);
-  }));
+  $$('[data-accordion]').forEach(list => {
+    const items = $$('.service', list); // each list opens one item at a time, independently
+    items.forEach(li => $('button', li).addEventListener('click', () => {
+      const willOpen = $('button', li).getAttribute('aria-expanded') !== 'true';
+      items.forEach(o => o !== li && setItem(o, false));
+      setItem(li, willOpen);
+    }));
+  });
 
   /* ---------- Form ---------- */
   const form = $('[data-form]');
@@ -132,9 +134,10 @@
   const links = $$('.nav__links a');
   const io = new IntersectionObserver(entries => entries.forEach(en => {
     if (!en.isIntersecting) return;
-    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id));
+    const id = { artistas: 'carreiras', mentra: 'projetos' }[en.target.id] || en.target.id; // sub-sections light up their area
+    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id));
   }), { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'nexo', 'frentes', 'carreiras', 'metodo', 'mentra', 'contato'].forEach(id => io.observe($('#' + id)));
+  ['top', 'nexo', 'frentes', 'negocios', 'carreiras', 'artistas', 'metodo', 'projetos', 'mentra', 'contato'].forEach(id => io.observe($('#' + id)));
 
   /* ---------- Thread: the N's ribbon runs through the page ---------- */
   const flow = $('[data-flow]');

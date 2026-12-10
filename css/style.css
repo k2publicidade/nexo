@@ -173,6 +173,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .panel--dark .panel__art { stroke: var(--carmine); }
 .panel__logo { width: clamp(5rem, 9vw, 7.5rem); border-radius: 18px; }
 .panel:hover .panel__art { transform: rotate(-8deg) scale(1.06); }
+.panel__title, .panel__text, .panel__link { position: relative; } /* text stays above the corner art */
 .panel__title { font: 500 var(--step-2)/1.05 var(--f-display); max-width: 14ch; }
 .panel__text { max-width: 36ch; opacity: .78; }
 .panel__link { display: inline-flex; align-items: center; gap: .6rem; font-weight: 500; }
@@ -203,6 +204,19 @@ button, input, textarea { font: inherit; color: inherit; }
 }
 .booking p { max-width: 52ch; color: color-mix(in srgb, var(--bone) 78%, transparent); }
 .booking strong { color: var(--bone); font-weight: 500; }
+
+.carreiras__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.services__group { font: 500 var(--step-1)/1.2 var(--f-display); color: var(--ash); margin: clamp(2.5rem, 5vw, 3.5rem) 0 1rem; }
+.service__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-bottom: 1.8rem; }
+.service__cols h4 { margin: 0 0 .35rem; font: 500 var(--step-0)/1.3 var(--f-display); }
+.service__body .service__cols p { padding: 0; }
+.service__body .btn { margin-bottom: 1.8rem; }
+.services__note { margin-top: 2rem; max-width: 52ch; color: color-mix(in srgb, var(--bone) 72%, transparent); }
+.services__note strong { color: var(--bone); font-weight: 500; }
+
+/* Projetos e Inovações */
+.projetos { padding: clamp(5rem, 10vw, 9rem) 0 clamp(3rem, 6vw, 5rem); }
+.projetos__intro { display: grid; gap: 1.6rem; justify-items: start; }
 
 /* Método */
 .metodo { background: var(--ink); z-index: 3; }
@@ -316,6 +330,7 @@ button, input, textarea { font: inherit; color: inherit; }
   .hero__scroll { display: none; }
   .btn { width: 100%; }
   .hero__actions { width: 100%; }
+  .service__cols { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
