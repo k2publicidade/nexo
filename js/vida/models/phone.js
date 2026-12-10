@@ -5,7 +5,7 @@ const W = 0.0715, H = 0.147, D = 0.0078, R = 0.0105;
 const ZT = 0.00355;          // frame front/back face (the glass stands proud of it up to D/2)
 const RO = 0.001, RO_D = 0.00065; // frame front/back round-over: elliptical, 1 mm along z, 0.65 mm in plan (keeps the 0.7 mm front lip)
 const LIP = 0.0009;         // outer edge -> frame inner wall (front lip width seen from the front)
-const CH_T = .2;            // tilt (rad) of the polished front chamfer's normal, outward from +Z
+const CH_T = .1;            // tilt (rad) of the polished front chamfer's normal, outward from +Z
 const G_OUT = 0.00105;       // outer edge -> glass edge
 const G_B = 0.00025;         // glass edge round-over
 const D_IN = 0.0021;         // outer edge -> display edge (bezel)
@@ -60,7 +60,8 @@ function frameGeo() {
   });
   per.push([0, -H / 2, 0, -1]);
   // profile: [d (outward offset from the outline), z, normal along outline-normal, normal z, group]. Groups: 0 brushed wall,
-  // 1 polished round-over (a true quarter circle, so every view finds one thin highlight line on it), 2 satin lip + inner wall, 3 back round-over.
+  // 1 polished round-over (elliptical quarter, so every view finds one soft highlight on it), 2 satin lip + inner wall, 3 back round-over,
+  // 4 polished front chamfer (normal tilted CH_T outward).
   const inner = .0004, n2 = 14;
   const arc = Array.from({ length: n2 + 1 }, (_, i) => { const a = i / n2 * Math.PI / 2, c = Math.cos(a) / RO_D, s = Math.sin(a) / RO, l = Math.hypot(c, s); return [-RO_D + RO_D * Math.cos(a), ZT - RO + RO * Math.sin(a), c / l, s / l, 1]; });
   const front = [[0, ZT - RO, 1, 0, 0], ...arc, [-RO_D, ZT, Math.sin(CH_T), Math.cos(CH_T), 4], [-LIP, ZT, Math.sin(CH_T), Math.cos(CH_T), 4]];
@@ -125,16 +126,18 @@ function heightToNormal(S, h, kx, ky) {
 }
 
 // Brushed titanium: fine streaks running along u (the outline), each line fading in and out along its length,
-// so it reads as directional brushing rather than a woven cross-hatch.
+// plus a weaker set across them: the slight cross-hatch the reference's frame shows.
 function brushedMaps() {
   const S = 512, rnd = prng(7), h = new Float32Array(S * S);
   const row = [], ph = [], fq = [], wide = [];
   for (let y = 0; y < S; y++) { row.push(rnd()); ph.push(rnd()); fq.push(1 + (rnd() * 3 | 0)); }
+  const col = [], cph = [], cfq = []; for (let x = 0; x < S; x++) { col.push(rnd()); cph.push(rnd()); cfq.push(2 + (rnd() * 4 | 0)); }
   for (let y = 0; y < S; y++) { let s = 0; for (let k = -6; k <= 6; k++) s += row[(y + k + S) % S]; wide.push(s / 13); }
   const smudge = tileNoise(S, 4, prng(11)), smudge2 = tileNoise(S, 16, prng(12));
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const m = .5 + .5 * Math.sin(2 * Math.PI * (fq[y] * x / S + ph[y]));
-    h[y * S + x] = .62 * row[y] * (.45 + .55 * m) + .3 * (wide[y] - .5) * 2 * .5 + .08 * rnd();
+    const m2 = .5 + .5 * Math.sin(2 * Math.PI * (cfq[x] * y / S + cph[x]));
+    h[y * S + x] = .62 * row[y] * (.45 + .55 * m) + .3 * (wide[y] - .5) * 2 * .5 + .32 * col[x] * m2 * m2 + .08 * rnd();
   }
   const rs = prng(21);
   const scratches = ctx => { // micro-scratches: short, mostly along the brushing, a few across
@@ -145,9 +148,9 @@ function brushedMaps() {
     }
   };
   return {
-    color: canvasTex(S, S, (x, y) => { const v = 196 + 59 * h[y * S + x]; return [v, v, v]; }, true),
-    rough: canvasTex(S, S, (x, y) => { const v = (.5 + .32 * (h[y * S + x] - .45) + .16 * (smudge[y * S + x] - .5) + .06 * (smudge2[y * S + x] - .5)) * 255; return [0, v, 0]; }, false, scratches),
-    normal: canvasTex(S, S, heightToNormal(S, h, .8, 5)),
+    color: canvasTex(S, S, (x, y) => { const v = Math.min(255, 190 + 62 * h[y * S + x]); return [v, v, v]; }, true),
+    rough: canvasTex(S, S, (x, y) => { const v = (.5 + .48 * (h[y * S + x] - .5) + .24 * (smudge[y * S + x] - .5) + .09 * (smudge2[y * S + x] - .5)) * 255; return [0, v, 0]; }, false, scratches),
+    normal: canvasTex(S, S, heightToNormal(S, h, 3.5, 7.5)),
     aniso: canvasTex(S, S, (x, y) => [255, 128, (.55 + .45 * h[y * S + x]) * 255])
   };
 }
@@ -175,7 +178,8 @@ function coverMaps() {
   ctx.putImageData(img, 0, 0);
   const mask = new THREE.CanvasTexture(c);
   const cc = canvasTex(w, h, (x, y) => { const v = haze(x, y) * 255; return [v, v, v]; });
-  return { mask, cc };
+  const rough = canvasTex(w, h, (x, y) => [0, (.9 + .1 * n[(y % 128) * 128 + x]) * 255, 0]); // faint, smooth variation
+  return { mask, cc, rough };
 }
 
 // Camera pill (black) with the front lens drawn in: dark metal ring, bluish coated iris, a small catchlight.
@@ -189,8 +193,7 @@ function pillMaps() {
   };
   const black = () => [3, 3, 3];
   return {
-    color: canvasTex(w, h, black, true, ctx => lens(ctx, '#2a2d33', ['#1d2c50', '#0c1428', '#030509'], '#c8d4ff')),
-    emissive: canvasTex(w, h, () => [0, 0, 0], true, ctx => lens(ctx, '#08090b', ['#0e1630', '#050a18', '#000'], '#b8c8ff')),
+    color: canvasTex(w, h, black, true, ctx => lens(ctx, '#1c1e22', ['#141d33', '#080d1a', '#020306'], '#6f7c99')),
     rough: canvasTex(w, h, () => [0, 140, 0], false, ctx => { ctx.fillStyle = 'rgb(0,18,0)'; ctx.beginPath(); ctx.arc(lx, ly, lr, 0, 7); ctx.fill(); }),
   };
 }
@@ -203,13 +206,14 @@ export function createPhone() {
 
   // Brushed titanium walls; the round-overs are the same metal polished brighter and smoother.
   const tiWall = new THREE.MeshPhysicalMaterial({ name: 'titanium', color: 0xf0ebe4, map: br.color, vertexColors: true, metalness: 1, roughness: .45, roughnessMap: br.rough,
-    normalMap: br.normal, normalScale: new THREE.Vector2(.6, .6), anisotropy: .75, anisotropyMap: br.aniso });
-  const tiEdge = tiWall.clone(); tiEdge.name = 'titaniumPolished'; tiEdge.roughness = .5; tiEdge.color.set(0x77736e); tiEdge.normalScale.set(.08, .08); tiEdge.anisotropy = .3;
+    normalMap: br.normal, normalScale: new THREE.Vector2(.6, .6), anisotropy: .4, anisotropyMap: br.aniso });
+  const tiEdge = tiWall.clone(); tiEdge.name = 'titaniumPolished'; tiEdge.roughness = .5; tiEdge.color.set(0x77736e); tiEdge.normalScale.set(.03, .03); tiEdge.anisotropy = 0; // polished: no brushing, so no sparkle on the thin grazing edge
   const tiEdgeBack = tiEdge.clone(); tiEdgeBack.color.set(0xfffbf5); // the back edge only sees the dim half of the room: same metal, lifted so both edges read
   const tiLip = tiWall.clone(); tiLip.name = 'titaniumLip'; tiLip.roughness = .85; tiLip.color.set(0x6a6661); tiLip.normalScale.set(.3, .3);
   // Polished front chamfer between the round-over and the glass: the thin light line that runs all the way round the front.
-  const tiChamfer = tiEdge.clone(); tiChamfer.name = 'titaniumChamfer'; tiChamfer.roughness = .5; tiChamfer.color.set(0xaaa6a0); tiChamfer.normalScale.set(.04, .04);
-  const tiButton = tiWall.clone(); tiButton.name = 'titaniumButton'; tiButton.vertexColors = false; tiButton.color.set(0xb0aaa3); tiButton.roughness = .5; // same brushed metal as the wall
+  const tiChamfer = tiEdge.clone(); tiChamfer.name = 'titaniumChamfer'; tiChamfer.roughness = .45; tiChamfer.color.set(0xd2cec8); tiChamfer.normalScale.set(.02, .02);
+  const tiButton = tiWall.clone(); tiButton.name = 'titaniumButton'; tiButton.vertexColors = false; tiButton.color.set(0xe4dfd8); tiButton.roughness = .5; // same brushed metal as the wall (a touch darker so the part reads)
+  const tiButtonSide = tiButton.clone(); tiButtonSide.roughness = .8; tiButtonSide.color.set(0x8a857f); // satin bevel/sides: shaded, no bright rim
 
   const ccDim = canvasTex(4, 4, () => [72, 72, 72]), ccScreen = canvasTex(4, 4, () => [96, 96, 96]); // clearcoat weight .28: black glass in a dark studio reflects little at 3/4 angles
   const glassMat = new THREE.MeshPhysicalMaterial({ name: 'frontGlass', clearcoatMap: ccDim, color: 0x010101, roughness: .1, roughnessMap: smudge(1 / .03), normalMap: peel(1 / .008), normalScale: new THREE.Vector2(.03, .03),
@@ -247,13 +251,13 @@ export function createPhone() {
   // Camera pill with the front lens, in front of the display, hard-edged and nearly non-reflective.
   const pillShape = roundRect(PILL.w, PILL.h, PILL.h / 2, new THREE.Shape(), 12);
   const pill = new THREE.Mesh(flatShape(pillShape, 12), new THREE.MeshPhysicalMaterial({ name: 'pill', color: 0xffffff, specularIntensity: .08, map: pm.color, roughness: 1, roughnessMap: pm.rough,
-    normalMap: peel(6), normalScale: new THREE.Vector2(.05, .05), emissive: 0xffffff, emissiveMap: pm.emissive, emissiveIntensity: .25, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    normalMap: peel(6), normalScale: new THREE.Vector2(.05, .05), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   pill.position.set(0, PILL.y, Z_PILL); pill.name = 'cameraPill'; g.add(pill);
 
   // Cover glass over bezel + display (not over the pill): additive, so it only adds reflections and never dims the display.
   const cm = coverMaps(), coverShape = inset(G_OUT + G_B); const hole = roundRect(PILL.w, PILL.h, PILL.h / 2, new THREE.Path(), 12);
   coverShape.holes.push(new THREE.Path(hole.getPoints().map(p => new THREE.Vector2(p.x, p.y + PILL.y))));
-  const cover = new THREE.Mesh(flatShape(coverShape), new THREE.MeshPhysicalMaterial({ name: 'coverGlass', color: 0x000000, roughness: .6, roughnessMap: smudge(2), ior: 2.4, specularIntensityMap: cm.mask, // UVs are 0..1 here
+  const cover = new THREE.Mesh(flatShape(coverShape), new THREE.MeshPhysicalMaterial({ name: 'coverGlass', color: 0x000000, roughness: .6, roughnessMap: cm.rough, ior: 2.4, specularIntensityMap: cm.mask, // UVs are 0..1 here
     clearcoat: 1, clearcoatMap: cm.cc, clearcoatRoughness: .4, clearcoatNormalMap: peel(9), clearcoatNormalScale: new THREE.Vector2(.08, .08),
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
   cover.position.z = Z_COVER; cover.name = 'coverGlass'; g.add(cover);
@@ -262,8 +266,8 @@ export function createPhone() {
   const btnW = .0024, btnOut = .0005;
   const addBtn = (name, y, len, side) => {
     const geo = buttonGeo(len, btnW, btnOut); if (side > 0) geo.rotateY(Math.PI);
-    const m = new THREE.Mesh(geo, tiButton); m.position.set(side * (W / 2 - .0001), y, 0); m.name = name; g.add(m);
-    const rg = buttonGeo(len + .0003, btnW + .0003, .00012); if (side > 0) rg.rotateY(Math.PI); // dark gap around the button
+    const m = new THREE.Mesh(geo, [tiButton, tiButtonSide]); m.position.set(side * (W / 2 - .0001), y, 0); m.name = name; g.add(m);
+    const rg = buttonGeo(len + .0005, btnW + .0005, .00012); if (side > 0) rg.rotateY(Math.PI); // dark gap around the button
     const r = new THREE.Mesh(rg, rubber); r.position.set(side * (W / 2 - .0001), y, 0); r.name = name + 'Gap'; g.add(r);
   };
   addBtn('actionButton', .0433, .0062, -1);
