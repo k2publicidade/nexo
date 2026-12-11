@@ -144,41 +144,9 @@ button, input, textarea { font: inherit; color: inherit; }
 .thread__head { fill: var(--bone); filter: drop-shadow(0 0 8px var(--carmine)); }
 .flow > section > * { position: relative; z-index: 2; }
 
-/* Manifesto */
+/* Quem somos */
 .manifesto { padding: clamp(7rem, 16vw, 13rem) 0; }
 .manifesto__grid { display: grid; grid-template-columns: minmax(14rem, 1fr) 2.4fr; gap: clamp(2rem, 6vw, 6rem); align-items: start; }
-.define { padding-top: .8rem; border-top: 1px solid var(--line); color: var(--ash); font-size: var(--step--1); }
-.define dt { color: var(--bone); margin-bottom: .3rem; }
-.define__word { font: 500 var(--step-2)/1 var(--f-display); }
-.define__ipa { margin-left: .4rem; color: var(--ash); }
-.define em { font-style: italic; }
-.define ol { list-style: decimal; padding-left: 1.2rem; margin-top: .5rem; display: grid; gap: .2rem; }
-.manifesto__text { font: 500 var(--step-2)/1.28 var(--f-display); letter-spacing: -.01em; max-width: 30ch; }
-.manifesto__text .sw { transition: none; }
-.motion .manifesto__text .sw { opacity: .16; }
-
-/* Frentes */
-.frentes { padding-bottom: clamp(6rem, 12vw, 10rem); }
-.frentes__title { max-width: 12ch; margin-bottom: clamp(2.5rem, 5vw, 4rem); }
-.frentes__panels { display: flex; gap: 1px; padding-inline: var(--pad); max-width: calc(var(--max) + 2 * 0px); margin-inline: auto; min-height: clamp(30rem, 70svh, 44rem); }
-.panel {
-  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 1rem;
-  padding: clamp(1.75rem, 3.5vw, 3rem); overflow: hidden; transition: flex-grow .9s var(--ease);
-}
-.panel--dark { background: linear-gradient(160deg, var(--ember), var(--ink) 70%); border: 1px solid var(--line); border-radius: 2px 0 0 2px; }
-.panel--mentra { background: #293423; color: #f6f4ec; border-radius: 0 2px 2px 0; }
-.frentes__panels:hover .panel { flex-grow: .75; }
-.frentes__panels .panel:hover, .frentes__panels .panel:focus-visible { flex-grow: 1.5; }
-.panel__art { position: absolute; top: clamp(1.5rem, 3vw, 2.5rem); right: clamp(1.5rem, 3vw, 2.5rem); width: clamp(9rem, 18vw, 15rem); fill: none; stroke-width: 1.2; transition: transform 1.2s var(--ease); }
-.panel--dark .panel__art { stroke: var(--carmine); }
-.panel__logo { width: clamp(5rem, 9vw, 7.5rem); border-radius: 18px; }
-.panel:hover .panel__art { transform: rotate(-8deg) scale(1.06); }
-.panel__title, .panel__text, .panel__link { position: relative; } /* text stays above the corner art */
-.panel__title { font: 500 var(--step-2)/1.05 var(--f-display); max-width: 14ch; }
-.panel__text { max-width: 36ch; opacity: .78; }
-.panel__link { display: inline-flex; align-items: center; gap: .6rem; font-weight: 500; }
-.panel__link::after { content: ""; width: 2.2rem; height: 1px; background: currentColor; transition: width .6s var(--ease); }
-.panel:hover .panel__link::after { width: 4rem; }
 
 /* Carreiras */
 .carreiras { padding: clamp(5rem, 10vw, 9rem) 0; }
@@ -206,13 +174,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .booking strong { color: var(--bone); font-weight: 500; }
 
 .carreiras__actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.services__group { font: 500 var(--step-1)/1.2 var(--f-display); color: var(--ash); margin: clamp(2.5rem, 5vw, 3.5rem) 0 1rem; }
-.service__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; padding-bottom: 1.8rem; }
-.service__cols h4 { margin: 0 0 .35rem; font: 500 var(--step-0)/1.3 var(--f-display); }
-.service__body .service__cols p { padding: 0; }
 .service__body .btn { margin-bottom: 1.8rem; }
-.services__note { margin-top: 2rem; max-width: 52ch; color: color-mix(in srgb, var(--bone) 72%, transparent); }
-.services__note strong { color: var(--bone); font-weight: 500; }
 
 /* A vida de uma música — sem WebGL ou com movimento reduzido é uma lista; com WebGL é um curta fixo na tela */
 .vida { background: var(--ink); z-index: 3; padding: clamp(5rem, 10vw, 9rem) 0; }
@@ -291,22 +253,6 @@ button, input, textarea { font: inherit; color: inherit; }
 .projetos { padding: clamp(5rem, 10vw, 9rem) 0 clamp(3rem, 6vw, 5rem); }
 .projetos__intro { display: grid; gap: 1.6rem; justify-items: start; }
 
-/* Método */
-.metodo { background: var(--ink); z-index: 3; }
-.metodo__pin { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; gap: clamp(2.5rem, 5vw, 4rem); padding: 6rem 0 4rem; overflow: hidden; }
-.metodo__head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 3rem; }
-.metodo__viewport { position: relative; }
-.metodo__track { display: flex; gap: clamp(1rem, 2vw, 1.5rem); padding-inline: var(--pad); width: max-content; }
-.step {
-  width: clamp(18rem, 30vw, 26rem); min-height: clamp(18rem, 42svh, 24rem); display: flex; flex-direction: column; gap: 1rem;
-  padding: clamp(1.5rem, 2.5vw, 2.25rem); border: 1px solid var(--line); border-radius: 2px; background: var(--ink-2);
-}
-.step__n { font: 500 var(--step-3)/1 var(--f-display); color: var(--carmine); letter-spacing: -.03em; margin-bottom: auto; }
-.step h3 { font: 500 var(--step-2)/1 var(--f-display); }
-.step p { color: color-mix(in srgb, var(--bone) 72%, transparent); max-width: 30ch; min-height: 4.8em; }
-.metodo__rail { margin: clamp(1.5rem, 3vw, 2.5rem) var(--pad) 0; height: 1px; background: var(--line); }
-.metodo__rail span { display: block; height: 2px; margin-top: -.5px; background: linear-gradient(90deg, var(--oxblood), var(--carmine)); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 10px rgba(179, 22, 30, .7); }
-
 /* Mentra Life — o app usa a própria identidade (verde, creme, dourado) */
 .mentra {
   --m-bg: #293423; --m-cream: #f6f4ec; --m-gold: #d7bd79;
@@ -377,25 +323,122 @@ button, input, textarea { font: inherit; color: inherit; }
 .footer a:hover { color: var(--bone); }
 .footer__legal { padding-top: 1.5rem; color: var(--ash); font-size: var(--step--1); }
 
+/* Páginas: cada item do menu é uma página (Início, Negócios, Gestão Artística, Projetos, Contato).
+   <html data-page> é definido antes da primeira pintura; sem JavaScript tudo aparece empilhado. */
+html[data-page="top"] [data-view]:not([data-view="top"]),
+html[data-page="negocios"] [data-view]:not([data-view="negocios"]),
+html[data-page="carreiras"] [data-view]:not([data-view="carreiras"]),
+html[data-page="projetos"] [data-view]:not([data-view="projetos"]),
+html[data-page="contato"] [data-view]:not([data-view="contato"]) { display: none !important; }
+html { scroll-padding-top: 6rem; }
+html[data-page]:not([data-page="top"]) .flow { padding-top: clamp(5rem, 10vw, 8rem); min-height: 68vh; }
+html[data-page]:not([data-page="top"]) .nav { background: var(--ink); }
+.nav__links { gap: clamp(.8rem, 1.55vw, 2rem); }
+
+.nx-box{padding:clamp(1.25rem,3vw,2.5rem);border:1px solid var(--line)}
+.nx-box h3,.nx-box summary{color:var(--bone);font-size:clamp(1.25rem,2vw,1.6rem);margin-bottom:.7rem}
+.nx-box summary{cursor:pointer}
+.nx-box p{margin:.6rem 0 1rem}
+
+#projetos{padding-bottom:clamp(1.5rem,3vw,3rem)}
+
+.nx-artistas{margin-top:clamp(3rem,7vw,6rem);padding-top:clamp(2rem,5vw,4rem);border-top:1px solid var(--line);scroll-margin-top:1rem}
+.manifesto__grid .lede + .lede{margin-top:1.2rem}
+
+.nx-body .lede{max-width:68ch}
+.nx-body-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-top:1.6rem}
+.nx-two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nx-body-group{margin-top:clamp(2.5rem,7vw,5rem)}
+.nx-group-title{font-size:clamp(1.5rem,3vw,2.4rem);margin-bottom:1rem}
+.nx-home-areas{padding-block:0 clamp(3.5rem,7vw,7rem)}
+.nx-navigation{display:block;text-decoration:none;color:inherit}
+.nx-navigation:hover,.nx-navigation:focus-visible{border-color:var(--carmine)}
+.nx-navigation span{display:block;margin-top:1.2rem;font-size:.95rem}
+@media(max-width:760px){.nx-body-grid,.nx-two{grid-template-columns:1fr}}
+@media (max-width: 1250px) { .nav .nav__links, .nav .nav__cta { display: none; } .nav .nav__toggle { display: block; } }
+
+.nx-process{margin-top:2rem}.nx-process p{max-width:68ch;border-left:2px solid var(--carmine);padding-left:1rem}
+
+/* Perfil de artistas: escopo restrito à vitrine da Gestão Artística 360°. */
+.artist-section-head{margin-bottom:clamp(1.5rem,4vw,3rem)}
+.artist-section-head .lede{max-width:60ch}
+.artist-profile{--artist-panel:#100b0d}
+.artist-main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch;border:1px solid var(--line);background:var(--artist-panel)}
+.artist-profile-copy{display:flex;flex-direction:column;justify-content:center;padding:clamp(1.75rem,5vw,5rem);min-width:0}
+.artist-kicker{font-size:.875rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:#dfb9be}
+.artist-profile h3{font:700 clamp(2.5rem,5vw,5.5rem)/.98 var(--f-display);letter-spacing:-.05em;margin:.5em 0 .35em;text-wrap:balance}
+.artist-profile h3 span{color:#f08b96;margin-inline:.07em}
+.artist-lead{max-width:45ch}
+.artist-cover{position:relative;margin:0;min-height:27rem;overflow:hidden;background:#752542}
+.artist-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 21%}
+.artist-actions{margin-top:1.6rem}
+.artist-actions .btn{text-align:center}
+.artist-note{font-size:.95rem;color:#c8bcb7;margin-top:.75rem}
+.artist-subsection{margin-top:clamp(2rem,5vw,4rem)}
+.artist-profile h4{font:700 clamp(1.65rem,3.2vw,2.6rem)/1.1 var(--f-display);margin:0 0 1rem}
+.artist-media,.artist-bios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.artist-media-card,.artist-bio{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;border:1px solid var(--line);padding:clamp(1.15rem,3vw,2rem);background:var(--artist-panel)}
+.artist-media-card:hover,.artist-media-card:focus-visible{border-color:#f08b96}
+.artist-media-card strong,.artist-bio h5{font-size:clamp(1.2rem,2.4vw,1.6rem);margin:0;line-height:1.2}
+.artist-media-card span:last-child,.artist-bio a{text-decoration:underline;text-underline-offset:.24em}
+.artist-bio a{margin-top:.4rem}
+.artist-show{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,26%);align-items:stretch;gap:clamp(1.25rem,5vw,4rem);margin-top:clamp(2rem,5vw,4rem);border:1px solid var(--line);background:var(--artist-panel);padding:clamp(1.2rem,3vw,2.2rem)}
+.artist-show>div{align-self:center}
+.artist-show h4{margin:.35rem 0 .7rem}
+.artist-show img{width:100%;height:auto;max-height:17rem;object-fit:cover;object-position:center 30%}
+@media(max-width:740px){
+  .artist-main,.artist-media,.artist-bios{grid-template-columns:minmax(0,1fr)}
+  .artist-cover{order:-1;min-height:0;aspect-ratio:1.25}
+  .artist-cover img{object-position:center 19%}
+  .artist-profile-copy{padding:1.35rem}
+  .artist-actions .btn{width:100%;white-space:normal}
+  .artist-show{grid-template-columns:minmax(0,1fr)}
+  .artist-show img{aspect-ratio:1.5;object-position:center 32%}
+}
+
+/* Press kit and live show have separate navigation and content. */
+.artist-profile-nav{display:flex;flex-wrap:wrap;gap:.65rem}
+.artist-profile-nav .btn--outline{border:1px solid #a38186;color:var(--bone)}
+.artist-profile-nav .btn--outline:hover,.artist-profile-nav .btn--outline:focus-visible{border-color:#f08b96}
+.artist-press>.artist-kicker{margin-bottom:.45rem}
+.artist-editorial{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr);gap:clamp(1rem,4vw,2.6rem);align-items:start}
+.artist-editorial figure{margin:0}
+.artist-editorial img{width:100%;height:auto;display:block;border:1px solid var(--line)}
+.artist-editorial figcaption{font-size:.875rem;color:#c8bcb7;margin-top:.45rem}
+.artist-editorial .artist-bios{margin-top:1.3rem}
+.artist-profile h5{font:700 clamp(1.25rem,2.3vw,1.8rem)/1.15 var(--f-display);margin:0 0 .65rem}
+.artist-profile h6{font-size:1.1rem;margin:0}
+.artist-band{margin-top:clamp(1.6rem,4vw,3rem)}
+.artist-band .artist-media-card span:last-child{text-decoration:none}
+.artist-band .artist-media-card:hover strong,.artist-band .artist-media-card:focus-visible strong{text-decoration:underline}
+.artist-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;margin:0}
+.artist-stats div{display:flex;flex-direction:column;gap:.35rem;padding:1rem;border:1px solid var(--line);background:var(--artist-panel)}
+.artist-stats dt{font-size:.875rem;color:#dfb9be}
+.artist-stats dd{order:-1;font-size:clamp(1.28rem,3vw,2rem);font-weight:700;margin:0;font-variant-numeric:tabular-nums}
+.artist-social{display:flex;flex-wrap:wrap;gap:.7rem 1.5rem;list-style:none;padding:0;margin:1rem 0 0}
+.artist-show{grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(1.25rem,3.5vw,3rem)}
+.artist-show-copy .btn{margin-top:1.25rem}
+.artist-show-reel{position:relative;isolation:isolate;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:flex-end;border:1px solid var(--line);background:#150e13;min-height:12rem}
+.artist-show-reel img,.artist-show-reel:after{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-position:center 22%;z-index:-1}
+.artist-show-reel:after{content:"";background:linear-gradient(0deg,rgba(10,5,8,.98),rgba(12,6,10,.2) 95%)}
+.artist-reel-label{padding:clamp(.9rem,2.5vw,1.8rem);display:grid;gap:.18rem}
+.artist-reel-label strong{font:700 clamp(1.35rem,3vw,2.3rem)/1.14 var(--f-display)}
+.artist-reel-label span:last-child{color:#eee0df}
+@media(max-width:780px){
+  .artist-editorial,.artist-show{grid-template-columns:minmax(0,1fr)}
+  .artist-editorial img{aspect-ratio:4/3;object-fit:cover;object-position:center 32%}
+  .artist-show-reel{grid-row:1}
+}
+@media(max-width:520px){.artist-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.artist-stats div{padding:.75rem}}
+
 /* Responsive */
 @media (max-width: 980px) {
   .nav__links, .nav__cta { display: none; }
   .nav__toggle { display: block; }
   .manifesto__grid, .carreiras__grid, .mentra__grid, .contato__grid { grid-template-columns: 1fr; }
   .carreiras__intro { position: static; }
-  .frentes__panels { flex-direction: column; min-height: 0; }
-  .panel { min-height: 26rem; border-radius: 2px; }
-  .frentes__panels:hover .panel, .frentes__panels .panel:hover { flex-grow: 1; }
   .mentra__orb { max-width: 22rem; }
   .mentra__features { grid-template-columns: 1fr; }
-}
-@media (max-width: 980px), (prefers-reduced-motion: reduce) {
-  .metodo__pin { min-height: 0; }
-  .metodo__track { width: auto; flex-direction: column; }
-  .step { width: 100%; min-height: 0; }
-  .step__n { margin-bottom: .5rem; }
-  .step p { min-height: 0; }
-  .metodo__rail { display: none; }
 }
 @media (max-width: 760px) {
   .vida-live .vida { height: 560svh; }
@@ -410,7 +453,6 @@ button, input, textarea { font: inherit; color: inherit; }
   .hero__scroll { display: none; }
   .btn { width: 100%; }
   .hero__actions { width: 100%; }
-  .service__cols { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

@@ -25,6 +25,11 @@
       try { if (!lite && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('vida-live'); } catch (_) {}
     }
   </script>
+  <script>
+    // Each menu item is its own page (Início, Negócios, Gestão Artística, Projetos, Contato); main.js switches them.
+    { const sub = { negocios: 'negocios', carreiras: 'carreiras', vida: 'carreiras', artistas: 'carreiras', 'press-kit': 'carreiras', show: 'carreiras', projetos: 'projetos', mentra: 'projetos', contato: 'contato' };
+      document.documentElement.dataset.page = sub[location.hash.slice(1)] || 'top'; }
+  </script>
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }
   </script>
@@ -83,7 +88,7 @@
 
   <main id="conteudo">
     <!-- HERO -->
-    <section class="hero" id="top" data-hero>
+    <section class="hero" id="top" data-view="top" data-hero>
       <div class="hero__glow" data-glow aria-hidden="true"></div>
       <div class="hero__stage" data-stage>
         <svg class="hero__mark" viewBox="440 222 752 674" role="img" aria-label="Símbolo NEXO" data-mark>
@@ -102,7 +107,7 @@
         <p class="hero__lede" data-hero-fade>Gestão de empresas no entretenimento. A estrutura por trás de carreiras artísticas e projetos próprios.</p>
         <div class="hero__actions" data-hero-fade>
           <a class="btn btn--solid" href="#negocios">Conheça nossa gestão</a>
-          <a class="btn btn--ghost" href="#artistas">Contratar um artista</a>
+          <a class="btn btn--ghost" href="#artistas">Conheça nossos artistas</a>
         </div>
       </div>
       <a class="hero__scroll" href="#nexo" data-hero-fade aria-label="Rolar para a próxima seção"><span></span></a>
@@ -121,96 +126,52 @@
         <circle class="thread__head" r="5" data-thread-head/>
       </svg>
 
-      <!-- MANIFESTO -->
-      <section class="manifesto" id="nexo" data-thread-x=".09">
+      <!-- QUEM SOMOS -->
+      <section class="manifesto" id="nexo" data-view="top" data-thread-x=".09">
         <div class="wrap manifesto__grid">
-          <dl class="define">
-            <dt><span class="define__word">nexo</span> <span class="define__ipa">/ˈnɛk.su/</span></dt>
-            <dd><em>substantivo masculino</em></dd>
-            <dd><ol><li>ligação, vínculo entre pessoas ou coisas;</li><li>conexão que dá sentido a um conjunto.</li></ol></dd>
-          </dl>
-          <h2 class="sr-only">Quem somos</h2>
-          <p class="manifesto__text" data-scrub-text>A NEXO faz gestão de empresas no entretenimento. Trabalhamos na estratégia, na operação e no comercial dos negócios que acompanhamos. É dessa base que vêm as outras duas frentes: a gestão completa de carreiras artísticas e a criação de projetos próprios.</p>
+          <h2 class="h2">Quem somos</h2>
+          <div>
+            <p class="lede">A NEXO faz gestão de empresas no entretenimento. Trabalhamos na estratégia, na operação e no comercial dos negócios que acompanhamos.</p>
+            <p class="lede">É dessa base que vêm as outras duas frentes: a gestão completa de carreiras artísticas e a criação de projetos próprios.</p>
+          </div>
         </div>
       </section>
 
       <!-- ÁREAS DE ATUAÇÃO -->
-      <section class="frentes" id="frentes" data-thread-x=".5">
-        <div class="wrap">
-          <h2 class="h2 frentes__title">Áreas de atuação</h2>
-        </div>
-        <div class="frentes__panels">
-          <a class="panel panel--dark" href="#negocios">
-            <svg class="panel__art" viewBox="0 0 400 400" aria-hidden="true">
-              <path d="M40 360 H 360" />
-              <path d="M90 360 V 250" />
-              <path d="M200 360 V 160" />
-              <path d="M310 360 V 70" />
-            </svg>
-            <h3 class="panel__title">Gestão de Negócios</h3>
-            <p class="panel__text">Conheça as empresas que a NEXO gere e como atuamos em cada operação.</p>
-            <span class="panel__link">Conhecer as empresas</span>
-          </a>
-          <a class="panel panel--dark" href="#carreiras">
-            <svg class="panel__art" viewBox="0 0 400 400" aria-hidden="true">
-              <path d="M40 360 C 140 360, 160 40, 360 40" />
-              <path d="M40 330 C 150 330, 170 70, 360 70" />
-              <path d="M40 300 C 160 300, 180 100, 360 100" />
-            </svg>
-            <h3 class="panel__title">Gestão Artística 360°</h3>
-            <p class="panel__text">Carreira, gravadora, editora musical e oportunidades comerciais na mesma operação.</p>
-            <span class="panel__link">Ver gestão e artistas</span>
-          </a>
-          <a class="panel panel--mentra" href="#projetos">
-            <img class="panel__art panel__logo" src="assets/mentra-logo.webp" width="320" height="320" alt="">
-            <h3 class="panel__title">Projetos e Inovações</h3>
-            <p class="panel__text">Produtos e iniciativas que a NEXO idealiza e desenvolve.</p>
-            <span class="panel__link">Conhecer os projetos</span>
-          </a>
+      <section class="wrap nx-body nx-home-areas" id="frentes" data-view="top" data-thread-x=".5" aria-labelledby="nx-frentes">
+        <h2 class="h2" id="nx-frentes">Áreas de atuação</h2>
+        <div class="nx-body-grid">
+          <a class="nx-box nx-navigation" href="#negocios"><h3>Gestão de Negócios</h3><p>Conheça as empresas que a NEXO gere e como atuamos em cada operação.</p><span>Conhecer as empresas</span></a>
+          <a class="nx-box nx-navigation" href="#carreiras"><h3>Gestão Artística 360°</h3><p>Carreira, gravadora, editora musical e oportunidades comerciais na mesma operação.</p><span>Ver gestão e artistas</span></a>
+          <a class="nx-box nx-navigation" href="#projetos"><h3>Projetos e Inovações</h3><p>Produtos e iniciativas que a NEXO idealiza e desenvolve.</p><span>Conhecer os projetos</span></a>
         </div>
       </section>
 
       <!-- GESTÃO DE NEGÓCIOS -->
-      <section class="carreiras" id="negocios" data-thread-x=".44">
-        <div class="wrap carreiras__grid">
-          <div class="carreiras__intro">
-            <h2 class="h2">Gestão de Negócios</h2>
-            <p class="lede">A gestão de empresas é a base da NEXO. Organizamos o trabalho do dia a dia, acompanhamos as decisões financeiras e comerciais e ajudamos cada operação a crescer com processos definidos.</p>
+      <section class="carreiras" id="negocios" data-view="negocios" data-thread-x=".44">
+        <div class="wrap nx-body">
+          <h2 class="h2">Gestão de Negócios</h2>
+          <p class="lede">A gestão de empresas é a base da NEXO. Organizamos o trabalho do dia a dia, acompanhamos as decisões financeiras e comerciais e ajudamos cada operação a crescer com processos definidos.</p>
+          <div class="nx-body-grid">
+            <article class="nx-box"><h3>Estratégia e operação</h3><p>Definição de prioridades, responsabilidades e processos para que os projetos avancem.</p></article>
+            <article class="nx-box"><h3>Administração e finanças</h3><p>Organização de rotinas administrativas e acompanhamento de receitas, custos e compromissos.</p></article>
+            <article class="nx-box"><h3>Desenvolvimento comercial</h3><p>Estruturação de propostas, negociação e acompanhamento de novas oportunidades.</p></article>
           </div>
-          <div>
-            <ul class="services" data-accordion>
-              <li class="service">
-                <h3><button type="button" aria-expanded="true">Estratégia e operação<i aria-hidden="true"></i></button></h3>
-                <div class="service__body"><p>Definição de prioridades, responsabilidades e processos para que os projetos avancem.</p></div>
-              </li>
-              <li class="service">
-                <h3><button type="button" aria-expanded="false">Administração e finanças<i aria-hidden="true"></i></button></h3>
-                <div class="service__body" hidden><p>Organização de rotinas administrativas e acompanhamento de receitas, custos e compromissos.</p></div>
-              </li>
-              <li class="service">
-                <h3><button type="button" aria-expanded="false">Desenvolvimento comercial<i aria-hidden="true"></i></button></h3>
-                <div class="service__body" hidden><p>Estruturação de propostas, negociação e acompanhamento de novas oportunidades.</p></div>
-              </li>
-            </ul>
-            <h3 class="services__group">Empresas sob gestão</h3>
-            <ul class="services" data-accordion>
-              <li class="service">
-                <h3><button type="button" aria-expanded="false">Vibe Distro<i aria-hidden="true"></i></button></h3>
-                <div class="service__body" hidden>
-                  <p>Distribuidora musical de alcance mundial com sede no Rio de Janeiro, Brasil.</p>
-                  <div class="service__cols">
-                    <div><h4>O que a Vibe faz</h4><p>Distribuição de lançamentos, organização de catálogos e acompanhamento da entrega às plataformas digitais.</p></div>
-                    <div><h4>O papel da NEXO</h4><p>Gestão empresarial da operação, com organização das rotinas de trabalho e acompanhamento das prioridades do negócio.</p></div>
-                  </div>
-                </div>
-              </li>
-            </ul>
+          <div class="nx-body-group">
+            <h3 class="nx-group-title">Empresas sob gestão</h3>
+            <details class="nx-box"><summary>Vibe Distro</summary>
+              <p>Distribuidora musical de alcance mundial com sede no Rio de Janeiro, Brasil.</p>
+              <div class="nx-body-grid nx-two">
+                <div><h4>O que a Vibe faz</h4><p>Distribuição de lançamentos, organização de catálogos e acompanhamento da entrega às plataformas digitais.</p></div>
+                <div><h4>O papel da NEXO</h4><p>Gestão empresarial da operação, com organização das rotinas de trabalho e acompanhamento das prioridades do negócio.</p></div>
+              </div>
+            </details>
           </div>
         </div>
       </section>
 
       <!-- GESTÃO ARTÍSTICA 360° -->
-      <section class="carreiras" id="carreiras" data-thread-x=".44">
+      <section class="carreiras" id="carreiras" data-view="carreiras" data-thread-x=".44">
         <div class="wrap carreiras__grid">
           <div class="carreiras__intro">
             <h2 class="h2">Gestão Artística 360°</h2>
@@ -239,17 +200,19 @@
                 <div class="service__body" hidden><p>Venda e negociação de shows, eventos, campanhas e parcerias com marcas.</p></div>
               </li>
             </ul>
-            <p class="services__note"><strong>Da composição ao lançamento:</strong> a editora administra a obra (letra e melodia), a gravadora cuida da gravação, e a distribuidora leva essa gravação às plataformas digitais.</p>
           </div>
         </div>
         <aside class="booking wrap">
           <p><strong>Organiza eventos?</strong> Para contratar um artista NEXO para o seu show, festival ou ação de marca, fale direto com a nossa equipe.</p>
           <a class="btn btn--ghost" href="#contato" data-preset="Contratante de shows">Solicitar proposta</a>
         </aside>
+        <div class="wrap nx-process">
+          <p><strong>Da composição ao lançamento:</strong> a editora administra a obra (letra e melodia), a gravadora cuida da gravação, e a distribuidora leva essa gravação às plataformas digitais.</p>
+        </div>
       </section>
 
       <!-- A VIDA DE UMA MÚSICA: curta 3D guiado pelo scroll (js/vida.js); sem WebGL ou com movimento reduzido, vira uma lista -->
-      <section class="vida" id="vida" data-vida data-thread-x=".5" data-thread-skip aria-labelledby="vida-title">
+      <section class="vida" id="vida" data-view="carreiras" data-vida data-thread-x=".5" data-thread-skip aria-labelledby="vida-title">
         <div class="vida__stage" data-vida-stage>
           <canvas class="vida__canvas" data-vida-canvas aria-hidden="true"></canvas>
           <div class="vida__flash" data-vida-flash aria-hidden="true"></div>
@@ -282,48 +245,95 @@
       </section>
 
       <!-- NOSSOS ARTISTAS -->
-      <section class="carreiras" id="artistas" data-thread-x=".44">
-        <div class="wrap carreiras__grid">
-          <div class="carreiras__intro">
-            <h2 class="h2">Nossos artistas</h2>
-            <p class="lede">Vitrine de contratação da NEXO. Conheça o trabalho de cada artista e consulte disponibilidade para shows, festivais, eventos ou campanhas.</p>
-          </div>
-          <ul class="services" data-accordion>
-            <li class="service">
-              <h3><button type="button" aria-expanded="true">Jenario + Baddie<i aria-hidden="true"></i></button></h3>
-              <div class="service__body">
-                <p>Jenario e Baddie unem rap, trap e rock. Nesta apresentação, o material de palco é a referência para conhecer a dupla antes de solicitar uma proposta.</p>
-                <div class="carreiras__actions">
-                  <a class="btn btn--solid" href="artistas/jenario-baddie/">Conhecer o trabalho</a>
-                  <a class="btn btn--ghost" href="#contato" data-preset="Contratante de shows">Consultar contratação</a>
+      <section id="artistas" class="nx-artistas" data-view="carreiras" data-thread-x=".44" aria-labelledby="artistas-titulo">
+        <div class="wrap">
+          <header class="artist-section-head">
+            <h2 class="h2" id="artistas-titulo">Nossos artistas</h2>
+            <p class="lede">Explore a trajetória, a música e os projetos dos artistas da NEXO.</p>
+          </header>
+          <article class="artist-profile" aria-labelledby="artist-duo-title">
+            <div class="artist-main">
+              <div class="artist-profile-copy">
+                <p class="artist-kicker">Rap · Trap · Atitude rock</p>
+                <h3 id="artist-duo-title">Jenario <span>+</span> Baddie</h3>
+                <p class="artist-lead">Duas vozes do rap carioca. Da rima direta à atitude rock, Jenario e Baddie se encontram em faixas como <em>Resenha do Rock 2</em> e <em>Multiplica a grana</em>.</p>
+                <div class="artist-actions artist-profile-nav" role="group" aria-label="Seções de Jenario e Baddie">
+                  <a class="btn btn--solid" href="#press-kit">Ver press kit</a>
+                  <a class="btn btn--outline" href="#show">Conhecer o show</a>
                 </div>
               </div>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <!-- METODO -->
-      <section class="metodo" id="metodo" data-thread-x=".5" data-thread-skip>
-        <div class="metodo__pin" data-pin>
-          <div class="wrap metodo__head">
-            <h2 class="h2">Como trabalhamos</h2>
-            <p class="lede">Quatro etapas, um acompanhamento contínuo.</p>
-          </div>
-          <div class="metodo__viewport">
-            <ol class="metodo__track" data-track>
-              <li class="step"><span class="step__n">01</span><h3>Escuta</h3><p>Entendemos quem você é, onde está e aonde quer chegar. Nada de fórmula pronta.</p></li>
-              <li class="step"><span class="step__n">02</span><h3>Estratégia</h3><p>Traduzimos a visão em plano: posicionamento, metas, calendário e números.</p></li>
-              <li class="step"><span class="step__n">03</span><h3>Execução</h3><p>Agenda, conteúdo, negociações e parcerias acontecendo, com rotina e acompanhamento próximo.</p></li>
-              <li class="step"><span class="step__n">04</span><h3>Crescimento</h3><p>Medimos, ajustamos e escalamos. Carreira é construção de longo prazo.</p></li>
-            </ol>
-            <div class="metodo__rail" aria-hidden="true"><span data-rail></span></div>
-          </div>
+              <figure class="artist-cover">
+                <img src="assets/artistas/jenario-baddie-capa.webp" srcset="assets/artistas/jenario-baddie-capa-720.webp 720w, assets/artistas/jenario-baddie-capa.webp 1200w" sizes="(max-width: 740px) 100vw, 50vw" alt="Jenario e Baddie posam juntas em um ensaio com fundo rosa" width="1200" height="1784" loading="lazy" decoding="async">
+              </figure>
+            </div>
+            <section class="artist-subsection artist-press" id="press-kit" aria-labelledby="press-kit-titulo">
+              <p class="artist-kicker">Material de apresentação · 2027</p>
+              <h4 id="press-kit-titulo">Press kit</h4>
+              <div class="artist-editorial">
+                <div>
+                  <h5>Duas artistas. Nenhum molde.</h5>
+                  <p>Jenario e Baddie cruzam rap, trap e atitude rock em faixas como <em>Resenha do Rock</em> e <em>Monopólio Das Gostosas</em>. As duas escrevem e cantam sobre autonomia e desejo, com rima direta e protagonismo feminino.</p>
+                  <div class="artist-bios">
+                    <div class="artist-bio">
+                      <h6>Jenario Mc</h6>
+                      <p>Cantora e compositora. Seu catálogo solo inclui <em>Bad Girl</em> (2020). Em <em>Fresh Sesh #6</em>, colabora com Abaddie, Akascagrossa, Azzy e Fresh Records.</p>
+                      <a href="https://open.spotify.com/intl-pt/artist/7w1dLBV1NMYCUd1DvugYOa" target="_blank" rel="noopener noreferrer">Ouvir Jenario no Spotify</a>
+                    </div>
+                    <div class="artist-bio">
+                      <h6>Baddie</h6>
+                      <p>Cantora e compositora. Nas plataformas, assina como Abaddie. Seu trap fala de ambição e independência. Divide com Jenario os créditos de <em>ROCKSTAR</em> e <em>Resenha do Rock</em>.</p>
+                      <a href="https://open.spotify.com/intl-pt/artist/6SoMTtBXy46Mcv5o98xdv3" target="_blank" rel="noopener noreferrer">Ouvir Abaddie no Spotify</a>
+                    </div>
+                  </div>
+                </div>
+                <figure>
+                  <img src="assets/artistas/jenario-baddie-press.webp" srcset="assets/artistas/jenario-baddie-press-720.webp 720w, assets/artistas/jenario-baddie-press.webp 1200w" sizes="(max-width: 780px) 100vw, 30vw" alt="Jenario e Baddie em foto promocional do press kit" width="1200" height="1800" loading="lazy" decoding="async">
+                  <figcaption>Ensaio promocional · Press kit 2027</figcaption>
+                </figure>
+              </div>
+              <div class="artist-band">
+                <h5>Trajetória de Jenario</h5>
+                <div class="artist-media"><a class="artist-media-card" href="https://music.apple.com/us/album/bad-girl-single/1529922707" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">2020 · Single solo</span><strong>Bad Girl</strong><span>Single solo lançado em 4 de setembro de 2020.</span></a>
+<a class="artist-media-card" href="https://music.apple.com/us/album/collab/1825213783" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">2025 · Álbum</span><strong>COLLAB</strong><span>Sete faixas com Abaddie e Montenobeat, lançado em 8 de agosto.</span></a>
+<a class="artist-media-card" href="https://open.spotify.com/album/2rryNhk2TEbSpk87pTPDDz" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">2026 · Single</span><strong>Eu Não Canto Love</strong><span>Com 1Kilo e Abaddie, lançado em 13 de março.</span></a>
+<a class="artist-media-card" href="https://music.apple.com/us/album/willy-ronca-single/6833637039" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">2026 · Single</span><strong>Willy Ronca</strong><span>Com MD Chefe, Abaddie e Delta7, lançado em 24 de novembro.</span></a></div>
+              </div>
+              <div class="artist-band">
+                <h5>Clipes e repertório</h5>
+                <div class="artist-media"><a class="artist-media-card" href="https://www.youtube.com/watch?v=ufgmrPhBszc" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Clipe oficial</span><strong>Resenha do Rock 2</strong><span>Jenario e Abaddie · em colaboração com Ascensão</span></a>
+<a class="artist-media-card" href="https://www.youtube.com/watch?v=V2_T5KhGTAc" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Clipe oficial</span><strong>Festa na Árvore</strong><span>Jenario e Abaddie</span></a>
+<a class="artist-media-card" href="https://open.spotify.com/intl-pt/track/7nsvD1q1UrHbIeNU8iJZrc" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Spotify</span><strong>Resenha do Rock</strong><span>Jenario Mc, Abaddie, rarubeats, Luiz Santanna e Ascensão</span></a>
+<a class="artist-media-card" href="https://open.spotify.com/intl-pt/track/5pQtycrKv2IxXx0RXIvB8H" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Spotify</span><strong>Monopólio Das Gostosas</strong><span>Jenario Mc e Abaddie</span></a>
+<a class="artist-media-card" href="https://open.spotify.com/intl-pt/track/7giwNNsayyEN9gWmQHy8PQ" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Spotify</span><strong>Fresh Sesh #6</strong><span>Jenario Mc, Abaddie, Akascagrossa, Azzy e Fresh Records</span></a>
+<a class="artist-media-card" href="https://open.spotify.com/intl-pt/track/0Vw7o6gjFBxkkzYxrggK40" target="_blank" rel="noopener noreferrer"><span class="artist-kicker">Spotify</span><strong>ROCKSTAR</strong><span>Fresh Records, Jenario Mc e Abaddie</span></a></div>
+                <p class="artist-note"><a href="https://music.amazon.com.br/albums/B0HSQLYLGP" target="_blank" rel="noopener noreferrer">Multiplica a grana</a> também reúne as duas na <em>Mixtape de Verão</em> de PP Hits.</p>
+              </div>
+              <div class="artist-band">
+                <h5>Presença digital</h5>
+                <dl class="artist-stats"><div><dt>Ouvintes mensais · Jenario Mc</dt><dd>164.719</dd></div><div><dt>Ouvintes mensais · Abaddie</dt><dd>162.281</dd></div><div><dt>Reproduções · Resenha do Rock</dt><dd>5.406.924</dd></div><div><dt>Seguidores · @jenariofc</dt><dd>425 mil</dd></div><div><dt>Seguidores · @isabaddie__</dt><dd>52,4 mil</dd></div><div><dt>Inscritos · canal da dupla</dt><dd>31,7 mil</dd></div></dl>
+                <p class="artist-note">Dados do press kit consultados em 9 de dezembro de 2026. As audiências dos dois perfis podem se sobrepor. Os números variam ao longo do tempo.</p>
+                <ul class="artist-social"><li><a href="https://www.instagram.com/jenariofc/?hl=en" target="_blank" rel="noopener noreferrer">Instagram de Jenario</a></li><li><a href="https://www.instagram.com/isabaddie__/" target="_blank" rel="noopener noreferrer">Instagram de Baddie</a></li><li><a href="https://www.youtube.com/@Jenarioeabaddie/videos" target="_blank" rel="noopener noreferrer">Canal da dupla no YouTube</a></li></ul>
+              </div>
+            </section>
+            <section class="artist-show" id="show" aria-labelledby="artist-palco">
+              <div class="artist-show-copy">
+                <p class="artist-kicker">Jenario + Baddie ao vivo</p>
+                <h4 id="artist-palco">O show</h4>
+                <p>Duas MCs no palco, um DJ e produção executiva. Duração, repertório e estrutura de som, luz e palco são alinhados com a produção para cada evento. Há faixas com conteúdo explícito no catálogo.</p>
+                <p class="artist-note">Para solicitar uma proposta, envie data, cidade, local, tipo de evento e horário previsto.</p>
+                <a class="btn btn--solid" href="https://wa.me/5521966865159?text=Oi%2C%20NEXO%21%20Quero%20solicitar%20uma%20proposta%20para%20o%20show%20de%20Jenario%20%2B%20Baddie." target="_blank" rel="noopener noreferrer">Solicitar proposta de show</a>
+              </div>
+              <div class="artist-show-reel" aria-label="Espaço reservado para o vídeo de apresentação do show">
+                <img src="assets/artistas/jenario-baddie-capa.webp" srcset="assets/artistas/jenario-baddie-capa-720.webp 720w, assets/artistas/jenario-baddie-capa.webp 1200w" sizes="(max-width: 780px) 100vw, 55vw" alt="" width="1200" height="1784" loading="lazy" decoding="async">
+                <div class="artist-reel-label"><span class="artist-kicker">Prévia</span><strong>Vídeo do show</strong><span>Espaço reservado para o vídeo oficial.</span></div>
+              </div>
+            </section>
+          </article>
         </div>
       </section>
 
       <!-- PROJETOS E INOVAÇÕES -->
-      <section class="projetos" id="projetos" data-thread-x=".8">
+      <section class="projetos" id="projetos" data-view="projetos" data-thread-x=".8">
         <div class="wrap projetos__intro">
           <h2 class="h2">Projetos e Inovações</h2>
           <p class="lede">Aqui entram os projetos que nascem na NEXO. Apresentamos a necessidade que deu origem à ideia, o que desenvolvemos para resolvê-la e em que etapa o projeto está.</p>
@@ -331,7 +341,7 @@
       </section>
 
       <!-- MENTRA LIFE -->
-      <section class="mentra" id="mentra" data-thread-x=".25" data-thread-at=".mentra__brain">
+      <section class="mentra" id="mentra" data-view="projetos" data-thread-x=".25" data-thread-at=".mentra__brain">
         <div class="wrap mentra__grid">
           <div class="mentra__orb" data-orb>
             <svg viewBox="0 0 400 400" aria-hidden="true">
@@ -362,7 +372,7 @@
       </section>
 
       <!-- CONTATO -->
-      <section class="contato" id="contato" data-thread-x=".5" data-thread-end>
+      <section class="contato" id="contato" data-view="contato" data-thread-x=".5" data-thread-end>
         <div class="wrap contato__grid">
           <div class="contato__intro">
             <h2 class="contato__title">Vamos conversar.</h2>

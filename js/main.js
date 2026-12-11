@@ -50,16 +50,38 @@
   toggle.addEventListener('click', () => setMenu(toggle.getAttribute('aria-expanded') !== 'true'));
   addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); toggle.focus(); } });
 
+  /* ---------- Pages: each menu item is its own page; <html data-page> shows one at a time ---------- */
+  const pageOf = el => (el.closest('[data-view]') || $('#top')).dataset.view;
+  const links = $$('.nav__links a, .menu nav a, .footer nav a');
+  const markPage = page => links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + page));
+  const showPage = (id, push) => {
+    const target = $('#' + id) || $('#top');
+    const page = pageOf(target);
+    if (push && location.hash !== '#' + target.id) history.pushState(null, '', '#' + target.id);
+    if (page === root.dataset.page) return goTo(target);
+    root.dataset.page = page;
+    markPage(page);
+    if (motion) ScrollTrigger.refresh(); else buildThread();
+    const top = target.id === page; // a page link opens the page at its top, a section link scrolls to the section
+    if (lenis) lenis.scrollTo(top ? 0 : target, { immediate: true, force: true });
+    else top ? scrollTo(0, 0) : target.scrollIntoView();
+    if (motion) gsap.fromTo('main', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .8, ease: 'power3.out', clearProps: 'transform' });
+    const heading = $('h1, h2, h3, h4', target) || target;
+    if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
+    heading.focus({ preventScroll: true });
+  };
+  addEventListener('popstate', () => showPage(location.hash.slice(1) || 'top'));
+
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
-    if (!a) return;
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     const target = $(a.getAttribute('href'));
     if (!target) return;
     e.preventDefault();
     if (!menu.hidden) setMenu(false);
     const preset = a.dataset.preset;
     if (preset) { const r = $(`input[name="perfil"][value="${preset}"]`); if (r) r.checked = true; }
-    goTo(target);
+    showPage(target.id, true);
   });
 
   { // a link from another page can preselect the contact reason: /?perfil=Contratante%20de%20shows#contato
@@ -137,13 +159,7 @@
     lastY = y;
   };
   addEventListener('scroll', onScrollNav, { passive: true });
-  const links = $$('.nav__links a');
-  const io = new IntersectionObserver(entries => entries.forEach(en => {
-    if (!en.isIntersecting) return;
-    const id = { vida: 'carreiras', artistas: 'carreiras', mentra: 'projetos' }[en.target.id] || en.target.id; // sub-sections light up their area
-    links.forEach(a => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + id));
-  }), { rootMargin: '-45% 0px -50% 0px' });
-  ['top', 'nexo', 'frentes', 'negocios', 'carreiras', 'vida', 'artistas', 'metodo', 'projetos', 'mentra', 'contato'].forEach(id => io.observe($('#' + id)));
+  markPage(root.dataset.page);
 
   /* ---------- Thread: the N's ribbon runs through the page ---------- */
   const flow = $('[data-flow]');
@@ -157,7 +173,7 @@
     svg.style.height = h + 'px';
     const pts = [[w * .5, 0]];
     const fr = flow.getBoundingClientRect();
-    $$('[data-thread-x]', flow).forEach((sec, i) => {
+    $$('[data-thread-x]', flow).filter(sec => sec.offsetParent).forEach((sec, i) => { // only the current page's sections
       const narrow = w < 700; // phones: keep the line in the side gutters
       const x = w * (narrow ? (i % 2 ? .95 : .05) : parseFloat(sec.dataset.threadX));
       const top = sec.offsetTop, sh = sec.offsetHeight;
@@ -205,15 +221,16 @@
     else {
       vida.addEventListener('vida:fail', vidaOff);
       // three.js (~700 KB) stays out of the first paint: it loads once the page is idle, or sooner if the reader heads for the film
-      let started = false;
-      const go = () => {
-        if (started) return;
-        started = true; near.disconnect();
-        import('./vida.js').then(m => m.start({ lenis })).catch(err => { console.warn('vida:', err); vidaOff(); });
-      };
-      const near = new IntersectionObserver(([e]) => e.isIntersecting && go(), { rootMargin: '150% 0px' });
+      // The film lives on the Gestão Artística page: it downloads when idle and starts once that page shows it.
+      let mod = null;
+      const load = () => (mod = mod || import('./vida.js'));
+      const near = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        load().then(m => m.start({ lenis })).catch(err => { console.warn('vida:', err); vidaOff(); });
+      }, { rootMargin: '150% 0px' });
       near.observe(vida);
-      const idle = () => (window.requestIdleCallback || setTimeout)(go, { timeout: 2500 });
+      const idle = () => (window.requestIdleCallback || setTimeout)(() => load().catch(() => {}), { timeout: 2500 });
       document.readyState === 'complete' ? idle() : addEventListener('load', idle, { once: true });
     }
   }
@@ -232,7 +249,6 @@
     return $$('.' + cls, el);
   };
   const heroWords = splitWords($('[data-split]'), 'w');
-  const scrubWords = splitWords($('[data-scrub-text]'), 'sw');
 
   // Intro: the N assembles — left bar rises, ribbon sweeps, right bar drops
   const sweep = $('[data-sweep]');
@@ -246,6 +262,7 @@
     .fromTo(heroWords, { opacity: 0, y: 28, filter: 'blur(14px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.2, stagger: .08, ease: 'power3.out' }, 1.55)
     .fromTo('[data-hero-fade]', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 1, stagger: .12, ease: 'power3.out' }, 2.1)
     .fromTo(nav, { opacity: 0 }, { opacity: 1, duration: 1, ease: 'power2.out' }, 2.3);
+  if (root.dataset.page !== 'top') intro.progress(1); // opened straight on another page: no hero intro to wait for
 
   // Light follows the pointer, the mark tilts away from it
   const stage = $('[data-stage]');
@@ -265,24 +282,6 @@
     .to('[data-mark]', { scale: 1.35, yPercent: 18, opacity: 0, ease: 'none' }, 0)
     .to('.hero__copy', { yPercent: -30, opacity: 0, ease: 'none' }, 0)
     .to('[data-glow]', { yPercent: 40, opacity: .2, ease: 'none' }, 0);
-
-  // Manifesto lights up word by word
-  gsap.to(scrubWords, {
-    opacity: 1, stagger: .1, ease: 'none',
-    scrollTrigger: { trigger: '[data-scrub-text]', start: 'top 80%', end: 'bottom 45%', scrub: true },
-  });
-
-  // Method: horizontal travel on wide screens
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 981px)', () => {
-    const track = $('[data-track]');
-    const dist = () => Math.max(0, track.scrollWidth - innerWidth);
-    gsap.timeline({
-      scrollTrigger: { trigger: '[data-pin]', pin: true, start: 'top top', end: () => '+=' + (dist() + innerHeight * .35), scrub: 1, invalidateOnRefresh: true },
-    })
-      .to(track, { x: () => -dist(), ease: 'none' }, 0)
-      .to('[data-rail]', { scaleX: 1, ease: 'none' }, 0);
-  });
 
   // Mentra: rings open outward as the section arrives
   gsap.fromTo('.orb__ring', { scale: .35, opacity: 0 }, {
